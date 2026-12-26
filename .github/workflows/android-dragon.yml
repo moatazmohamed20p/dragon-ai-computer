@@ -99,3 +99,34 @@ jobs:
           path: |
             Dragon-AI-Computer-Lite-1.0-arm32-arm64.apk
             lite-apk-sha256.txt
+  build-full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Full APK universal
+        working-directory: full
+        run: ./gradlew :app:assembleDebug --stacktrace
+      - name: Verify Full APK
+        run: |
+          APK=$(find full/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          ls -lh "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | head -20
+          unzip -l "$APK" | grep 'lib/' || echo NO_NATIVE_LIBS_UNIVERSAL_ARMV7_ARM64
+          sha256sum "$APK" | tee full-apk-sha256.txt
+          cp "$APK" Dragon-AI-Computer-Full-2.0-universal.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dragon-ai-computer-full-apk
+          path: |
+            Dragon-AI-Computer-Full-2.0-universal.apk
+            full-apk-sha256.txt

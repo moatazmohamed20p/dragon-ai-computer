@@ -13,10 +13,16 @@ def load_tasks():
  try: return json.loads(TASKS_FILE.read_text())
  except Exception: return []
 def save_tasks(t): TASKS_FILE.write_text(json.dumps(t,ensure_ascii=False))
+def ollama_plan(goal):
+ try:
+  import urllib.request
+  req=urllib.request.Request('http://127.0.0.1:11434/api/generate',data=json.dumps({'model':'qwen2.5:1.5b','prompt':'Plan in 5 short steps, safe tools only, goal: '+goal,'stream':False}).encode(),headers={'Content-Type':'application/json'})
+  return json.load(urllib.request.urlopen(req,timeout=25)).get('response','')[:2000]
+ except Exception as e: return 'Local model unavailable, safe heuristic plan. '+str(e)
 def run_task(goal):
  import uuid,datetime
  tid=uuid.uuid4().hex[:8]; steps=[]; status='completed'; result=''
- steps.append({'step':'plan','detail':'Understand goal, use safe tools, verify result','status':'done'})
+ steps.append({'step':'model_plan','detail':ollama_plan(goal),'status':'done'}); steps.append({'step':'plan','detail':'Understand goal, use safe tools, verify result','status':'done'})
  if DANGER.search(goal):
   status='approval_required'; steps.append({'step':'approval','detail':'Sensitive/destructive goal needs owner approval','status':'waiting'}); result='Approval required before execution.'
  else:

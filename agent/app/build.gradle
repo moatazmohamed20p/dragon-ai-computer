@@ -1,0 +1,5 @@
+plugins { id 'com.android.application' }
+android { namespace 'cv.elmohandes.dragon.agent'; compileSdk 36
+ defaultConfig { applicationId 'cv.elmohandes.dragon.agent'; minSdk 24; targetSdk 35; versionCode 50; versionName '5.0-agent' }
+ buildTypes { getByName("release") { minifyEnabled false } }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 } }

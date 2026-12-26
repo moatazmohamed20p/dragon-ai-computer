@@ -84,7 +84,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build Lite APK (universal, no native libs)
         working-directory: lite
-        run: GRADLE_OPTS="-Xmx6g" ./gradlew :app:assembleGithubDebug --stacktrace -Dkotlin.daemon.jvm.options=-Xmx4g --max-workers=2
+        run: ./gradlew :app:assembleDebug --stacktrace
       - name: Verify Lite APK
         run: |
           APK=$(find lite/app/build/outputs/apk/debug -name '*.apk' | head -1)

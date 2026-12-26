@@ -123,10 +123,10 @@ jobs:
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | head -20
           unzip -l "$APK" | grep 'lib/' || echo NO_NATIVE_LIBS_UNIVERSAL_ARMV7_ARM64
           sha256sum "$APK" | tee full-apk-sha256.txt
-          cp "$APK" Dragon-AI-Computer-Full-2.0.1-universal.apk
+          cp "$APK" Dragon-AI-Computer-Full-2.0.2-universal.apk
       - uses: actions/upload-artifact@v4
         with:
           name: dragon-ai-computer-full-apk
           path: |
-            Dragon-AI-Computer-Full-2.0.1-universal.apk
+            Dragon-AI-Computer-Full-2.0.2-universal.apk
             full-apk-sha256.txt

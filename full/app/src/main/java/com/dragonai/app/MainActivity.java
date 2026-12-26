@@ -1,13 +1,13 @@
-package cv.elmohandes.dragon.computer.full;
+package com.dragonai.app;
 import android.app.Activity;import android.content.*;import android.net.Uri;import android.os.Bundle;import android.view.View;import android.widget.*;import android.graphics.Color;import java.io.*;import java.net.*;
 public class MainActivity extends Activity{
  EditText server,token,goal,cmd,fileName,fileContent;TextView out;
  protected void onCreate(Bundle b){super.onCreate(b);try{init();}catch(Throwable e){TextView t=new TextView(this);t.setText("Dragon startup error: "+e);setContentView(t);}}
  void init(){
   ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(40,40,40,40);root.setBackgroundColor(Color.rgb(8,10,18));sv.addView(root);
-  TextView title=new TextView(this);title.setText("Dragon Ai");title.setTextSize(30);title.setTextColor(Color.WHITE);root.addView(title);
+  TextView title=new TextView(this);title.setText("Dragon AI");title.setTextSize(30);title.setTextColor(Color.WHITE);root.addView(title);
   TextView sub=new TextView(this);sub.setText("وكيلك الذكي • مهام • كمبيوتر • ملفات • متصفح");sub.setTextColor(Color.LTGRAY);root.addView(sub);
-  server=field(root,"Server","https://8790-agrjf723cnl5qtd426ooloo6ge.instabox.tech");
+  String[] screens={"Home","Chat","Agent Execution","AI Agents","Tasks","Projects & Memory","Files & Artifacts","Browser & Cloud Computer","Automations","Integrations","Model Library","Usage & Credits","Security & Approvals","Settings"};for(final String sc:screens){addBtn(root,sc,new View.OnClickListener(){public void onClick(View v){out.append("\n== "+sc+" ==\n");if(sc.equals("Model Library"))out.append("Admin-governed models. User switching disabled by policy.\n");if(sc.equals("Browser & Cloud Computer"))api("POST","/api/browser","{\"url\":\"https://example.com\"}");if(sc.equals("Chat"))open("https://dragon-ai.elmohandes.cv/");if(sc.equals("Settings"))open("https://admin-mizo.elmohandes.cv/");}});}server=field(root,"Server","https://8790-agrjf723cnl5qtd426ooloo6ge.instabox.tech");
   token=field(root,"Owner token","");
   addBtn(root,"Setup",new View.OnClickListener(){public void onClick(View v){api("POST","/api/setup","{\"token\":\""+esc(token.getText().toString())+"\"}");}});
   addBtn(root,"Status",new View.OnClickListener(){public void onClick(View v){api("GET","/api/status",null);}});

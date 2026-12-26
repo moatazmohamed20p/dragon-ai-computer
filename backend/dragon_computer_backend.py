@@ -74,6 +74,18 @@ class H(BaseHTTPRequestHandler):
    TOKEN_FILE.write_text(hash_token(t)); os.chmod(TOKEN_FILE,0o600); audit('setup','owner claimed'); return self.send_json(200,{'ok':True})
   if not self.authed(): return self.send_json(401,{'error':'unauthorized'})
   if self.path=='/api/tasks': return self.send_json(200,run_task(str(data.get('goal') or '')[:2000]))
+  if self.path=='/api/browser':
+   url=str(data.get('url') or 'https://example.com')[:500]
+   if not url.startswith('http'): return self.send_json(400,{'error':'http url required'})
+   audit('browser',url)
+   try:
+    shot=str(WS/'browser.png')
+    subprocess.run(['chromium','--headless=new','--no-sandbox','--disable-gpu','--window-size=1280,800','--screenshot='+shot,url],capture_output=True,text=True,timeout=40)
+    dom=subprocess.run(['chromium','--headless=new','--no-sandbox','--disable-gpu','--dump-dom',url],capture_output=True,text=True,timeout=40)
+    import base64,os
+    img=base64.b64encode(open(shot,'rb').read()).decode() if os.path.exists(shot) else ''
+    return self.send_json(200,{'url':url,'text':dom.stdout[:12000],'screenshot_base64_len':len(img),'screenshot_file':'browser.png'})
+   except Exception as e: return self.send_json(500,{'error':str(e)})
   if self.path=='/api/exec':
    cmd=str(data.get('command') or '')[:2000]
    if not cmd: return self.send_json(400,{'error':'empty command'})

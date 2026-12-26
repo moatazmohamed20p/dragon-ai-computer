@@ -118,6 +118,7 @@ jobs:
           mkdir -p full/app/src/main/assets
           curl -L --fail -o full/app/src/main/assets/alpine-armv7.tar.gz https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/armv7/alpine-minirootfs-3.21.3-armv7.tar.gz
           curl -L --fail -o full/app/src/main/assets/alpine-aarch64.tar.gz https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/aarch64/alpine-minirootfs-3.21.3-aarch64.tar.gz
+          curl -L --fail -o full/app/src/main/assets/alpine-x86_64.tar.gz https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/x86_64/alpine-minirootfs-3.21.3-x86_64.tar.gz
           ls -lh full/app/src/main/assets/
       - name: Build Full APK universal
         working-directory: full
@@ -129,10 +130,10 @@ jobs:
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | head -20
           unzip -l "$APK" | grep 'lib/' || echo NO_NATIVE_LIBS_UNIVERSAL_ARMV7_ARM64
           sha256sum "$APK" | tee full-apk-sha256.txt
-          cp "$APK" Dragon-Ai-3.0-universal.apk
+          cp "$APK" Dragon-AI-4.0-universal.apk
       - uses: actions/upload-artifact@v4
         with:
           name: dragon-ai-computer-full-apk
           path: |
-            Dragon-Ai-3.0-universal.apk
+            Dragon-AI-4.0-universal.apk
             full-apk-sha256.txt

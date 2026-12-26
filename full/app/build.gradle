@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' }
-android { namespace 'cv.elmohandes.dragon.computer.full'; compileSdk 36
- defaultConfig { applicationId 'cv.elmohandes.dragon.computer.full'; minSdk 26; targetSdk 35; versionCode 30; versionName '3.0' }
+android { namespace 'com.dragonai.app'; compileSdk 36
+ defaultConfig { applicationId 'com.dragonai.app'; minSdk 24; targetSdk 35; versionCode 40; versionName '4.0' }
  buildTypes { getByName("release") { minifyEnabled false } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 } }

@@ -1,0 +1,65 @@
+name: Dragon AI Computer Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, dragon-ai-apk-phase1]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: true
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --licenses >/dev/null || true
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1' 'ndk;28.0.13004108'
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/28.0.13004108" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/28.0.13004108" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: dragon-native-${{ runner.os }}-${{ hashFiles('deps/**', 'scripts/prepare_android_sandbox.sh') }}
+      - name: Build PRoot
+        run: ./deps/build_proot.sh
+      - name: Prepare Alpine sandbox
+        run: ./scripts/prepare_android_sandbox.sh
+      - name: Build rclone
+        run: |
+          ./deps/build_rclone_android.sh
+          mkdir -p src/android/app/libs
+          cp deps/rclone-android/rclone.aar src/android/app/libs/
+      - name: Build debug APK
+        working-directory: src/android
+        run: ./gradlew :app:assembleDebug --stacktrace
+      - name: Verify APK
+        run: |
+          APK=$(find src/android/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          ls -lh "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | head -20
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose "$APK" | head -20
+          unzip -l "$APK" | grep -E 'alpine-minirootfs|libproot|arm64-v8a' | head -20
+          sha256sum "$APK" | tee apk-sha256.txt
+          cp "$APK" Dragon-AI-Computer-1.16-beta.10-dragon.1-arm64-v8a.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dragon-ai-computer-apk
+          path: |
+            Dragon-AI-Computer-1.16-beta.10-dragon.1-arm64-v8a.apk
+            apk-sha256.txt

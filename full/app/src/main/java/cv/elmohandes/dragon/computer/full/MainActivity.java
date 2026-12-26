@@ -1,17 +1,17 @@
 package cv.elmohandes.dragon.computer.full;
 import android.app.Activity;import android.content.*;import android.net.Uri;import android.os.Bundle;import android.view.View;import android.widget.*;import java.io.*;import java.net.*;
 public class MainActivity extends Activity{
- EditText server,token,cmd,fileName,fileContent;TextView out;
+ EditText server,token,goal,cmd,fileName,fileContent;TextView out;
  protected void onCreate(Bundle b){super.onCreate(b);try{init();}catch(Throwable e){TextView t=new TextView(this);t.setText("Dragon startup error: "+e);setContentView(t);}}
  void init(){
   ScrollView sv=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(32,32,32,32);sv.addView(root);
-  TextView title=new TextView(this);title.setText("Dragon AI Computer");title.setTextSize(24);root.addView(title);
+  TextView title=new TextView(this);title.setText("Dragon Ai");title.setTextSize(24);root.addView(title);
   TextView sub=new TextView(this);sub.setText("Terminal - Files - Tools - Chat - Browser - Admin");root.addView(sub);
   server=field(root,"Server","https://8790-agrjf723cnl5qtd426ooloo6ge.instabox.tech");
   token=field(root,"Owner token","");
   addBtn(root,"Setup",new View.OnClickListener(){public void onClick(View v){api("POST","/api/setup","{\"token\":\""+esc(token.getText().toString())+"\"}");}});
   addBtn(root,"Status",new View.OnClickListener(){public void onClick(View v){api("GET","/api/status",null);}});
-  cmd=field(root,"Command","uname -a");
+  goal=field(root,"Goal / المهمة","Create a workspace report");addBtn(root,"Create Agent Task",new View.OnClickListener(){public void onClick(View v){api("POST","/api/tasks","{\"goal\":\""+esc(goal.getText().toString())+"\"}");}});addBtn(root,"List Tasks",new View.OnClickListener(){public void onClick(View v){api("GET","/api/tasks",null);}});cmd=field(root,"Command","uname -a");
   addBtn(root,"Run Terminal",new View.OnClickListener(){public void onClick(View v){exec(false);}});
   addBtn(root,"Approve and Run",new View.OnClickListener(){public void onClick(View v){exec(true);}});
   fileName=field(root,"File","note.txt");fileContent=field(root,"Content","Hello Dragon");

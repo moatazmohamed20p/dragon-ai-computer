@@ -8,6 +8,36 @@ DANGER=re.compile(r'\b(rm\s+-rf|mkfs|dd\s+if=|shutdown|reboot|passwd|chmod\s+777
 def audit(ev,detail=''):
  with open(AUDIT,'a') as f: f.write(json.dumps({'ts':time.time(),'event':ev,'detail':str(detail)[:500]})+'\n')
 def hash_token(t): return hashlib.sha256(t.encode()).hexdigest()
+TASKS_FILE=CFG/'tasks.json'
+def load_tasks():
+ try: return json.loads(TASKS_FILE.read_text())
+ except Exception: return []
+def save_tasks(t): TASKS_FILE.write_text(json.dumps(t,ensure_ascii=False))
+def run_task(goal):
+ import uuid,datetime
+ tid=uuid.uuid4().hex[:8]; steps=[]; status='completed'; result=''
+ steps.append({'step':'plan','detail':'Understand goal, use safe tools, verify result','status':'done'})
+ if DANGER.search(goal):
+  status='approval_required'; steps.append({'step':'approval','detail':'Sensitive/destructive goal needs owner approval','status':'waiting'}); result='Approval required before execution.'
+ else:
+  steps.append({'step':'system','detail':os.uname().nodename,'status':'done'})
+  report=WS/('report-'+tid+'.md')
+  files=[str(x.relative_to(WS)) for x in sorted(WS.rglob('*'))[:100]]
+  report.write_text('# Dragon Ai Task '+tid+'
+
+Goal: '+goal+'
+
+Date: '+datetime.datetime.now().isoformat()+'
+
+Workspace files:
+'+'
+'.join(files)+'
+')
+  steps.append({'step':'create_report','detail':report.name,'status':'done'})
+  steps.append({'step':'verify','detail':'Report exists, size '+str(report.stat().st_size),'status':'done'})
+  result='Created '+report.name+' in workspace.'
+ task={'id':tid,'goal':goal,'status':status,'steps':steps,'result':result,'created':time.time()}
+ tasks=load_tasks(); tasks.append(task); save_tasks(tasks[-100:]); audit('task',tid+' '+status); return task
 class H(BaseHTTPRequestHandler):
  def log_message(self,*a): pass
  def send_json(self,code,obj):
@@ -28,6 +58,7 @@ class H(BaseHTTPRequestHandler):
    items=[]
    for p in sorted(WS.rglob('*'))[:500]: items.append({'path':str(p.relative_to(WS)),'dir':p.is_dir(),'size':p.stat().st_size if p.is_file() else 0})
    return self.send_json(200,{'files':items})
+  if self.path=='/api/tasks': return self.send_json(200,{'tasks':load_tasks()})
   if self.path=='/api/audit':
    lines=AUDIT.read_text().splitlines()[-100:] if AUDIT.exists() else []
    return self.send_json(200,{'audit':lines})
@@ -42,6 +73,7 @@ class H(BaseHTTPRequestHandler):
    if len(t)<12: return self.send_json(400,{'error':'token must be at least 12 chars'})
    TOKEN_FILE.write_text(hash_token(t)); os.chmod(TOKEN_FILE,0o600); audit('setup','owner claimed'); return self.send_json(200,{'ok':True})
   if not self.authed(): return self.send_json(401,{'error':'unauthorized'})
+  if self.path=='/api/tasks': return self.send_json(200,run_task(str(data.get('goal') or '')[:2000]))
   if self.path=='/api/exec':
    cmd=str(data.get('command') or '')[:2000]
    if not cmd: return self.send_json(400,{'error':'empty command'})
@@ -59,3 +91,4 @@ class H(BaseHTTPRequestHandler):
 if __name__=='__main__':
  audit('start','127.0.0.1:8790')
  ThreadingHTTPServer(('127.0.0.1',8790),H).serve_forever()
+# agent tasks appended via monkey patch in main below

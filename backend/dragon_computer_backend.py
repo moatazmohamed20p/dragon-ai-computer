@@ -23,16 +23,16 @@ def run_task(goal):
   steps.append({'step':'system','detail':os.uname().nodename,'status':'done'})
   report=WS/('report-'+tid+'.md')
   files=[str(x.relative_to(WS)) for x in sorted(WS.rglob('*'))[:100]]
-  report.write_text('# Dragon Ai Task '+tid+'
+  report.write_text('# Dragon Ai Task '+tid+chr(10)+'Goal: '+goal+chr(10)+'Files: '+', '.join(files)+chr(10))
 
-Goal: '+goal+'
 
-Date: '+datetime.datetime.now().isoformat()+'
 
-Workspace files:
-'+'
-'.join(files)+'
-')
+
+
+
+
+
+
   steps.append({'step':'create_report','detail':report.name,'status':'done'})
   steps.append({'step':'verify','detail':'Report exists, size '+str(report.stat().st_size),'status':'done'})
   result='Created '+report.name+' in workspace.'

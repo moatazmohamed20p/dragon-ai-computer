@@ -51,10 +51,10 @@ jobs:
           cp deps/build/rclone/rclone.aar src/android/app/libs/
       - name: Build debug APK
         working-directory: src/android
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: GRADLE_OPTS="-Xmx6g" ./gradlew :app:assembleGithubDebug --stacktrace -Dkotlin.daemon.jvm.options=-Xmx4g --max-workers=2
       - name: Verify APK
         run: |
-          APK=$(find src/android/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          APK=$(find src/android/app/build/outputs/apk/github/debug -name '*.apk' | head -1)
           echo "APK=$APK" >> "$GITHUB_ENV"
           ls -lh "$APK"
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK" | head -20
@@ -84,7 +84,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build Lite APK (universal, no native libs)
         working-directory: lite
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: GRADLE_OPTS="-Xmx6g" ./gradlew :app:assembleGithubDebug --stacktrace -Dkotlin.daemon.jvm.options=-Xmx4g --max-workers=2
       - name: Verify Lite APK
         run: |
           APK=$(find lite/app/build/outputs/apk/debug -name '*.apk' | head -1)
